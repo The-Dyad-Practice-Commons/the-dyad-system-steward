@@ -1,5 +1,5 @@
 session: program
-seen: 2026-12-04T18:59:54+00:00
+seen: 2026-12-04T19:24:56+00:00
 root: /home/user/the-dyad-system-steward
 rows: 
 files: 
