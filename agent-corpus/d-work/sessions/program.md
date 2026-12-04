@@ -1,8 +1,8 @@
 session: program
-seen: 2026-11-20T20:49:53+00:00
-root: /home/pt/the-dyad-system-steward
+seen: 2026-12-04T18:59:46+00:00
+root: /home/user/the-dyad-system-steward
 rows: 
 files: 
-writer: d2bf1b66-32e9-4e95-9aec-9a3d0b7ddc88
-host: terminal linux x86_64
-holder: d2bf1b66-32e9-4e95-9aec-9a3d0b7ddc88
+writer: 93412f97-d4fa-52ac-8385-2fa3638f5edd
+host: cloud linux x86_64
+holder: 93412f97-d4fa-52ac-8385-2fa3638f5edd
