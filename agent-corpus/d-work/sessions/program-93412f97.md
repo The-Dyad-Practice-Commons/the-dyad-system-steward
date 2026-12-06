@@ -1,7 +1,7 @@
 session: program-93412f97
-seen: 2026-12-06T15:09:57+00:00
+seen: 2026-12-06T15:46:45+00:00
 root: /home/user/the-dyad-system-steward
-rows: 17 18 19 20
+rows: 17 18 19 20 22
 files: 
 writer: 93412f97-d4fa-52ac-8385-2fa3638f5edd
 host: cloud linux x86_64
