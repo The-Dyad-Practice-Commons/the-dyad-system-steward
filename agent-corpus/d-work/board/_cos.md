@@ -5,4 +5,5 @@ uptake: 2026-12-06T15:09:56Z answered #20 plan batch crit=0 age=0 next #20 plan 
   2026-12-06T16:08:19Z answered #23 plan batch crit=0 age=0.01 next #23 plan crit=0 age=0.01
   2026-12-06T18:39:09Z answered #10 plan batch crit=0 age=0 next #10 plan crit=0 age=0
   2026-12-06T19:18:57Z answered #25 plan batch crit=0 age=0.02 next #10 done crit=2 age=0.02
+  2026-12-06T19:36:52Z answered #10 done batch crit=2 age=0.03 next #10 done crit=2 age=0.03
 writer: 93412f97-d4fa-52ac-8385-2fa3638f5edd
