@@ -122,6 +122,14 @@ class Shapes(Store):
         (self.base / "registry" / "channels" / "release.md").write_text(CHANNEL.replace("session-start", "interval 64-2"))
         self.assertTrue(any("floor 64 is above its ceiling 2" in m for m in self.fails()))
 
+    def test_questions_slot(self):
+        entry = lambda v: CHANNEL.replace("\n\nReleases.", f"\nquestions: {v}\n\nReleases.")
+        for ok in ("none", "https://github.com/up/channels/issues"):
+            (self.base / "registry" / "channels" / "release.md").write_text(entry(ok))
+            self.assertEqual(self.fails(), [], ok)
+        (self.base / "registry" / "channels" / "release.md").write_text(entry("ask the keeper"))
+        self.assertTrue(any("questions 'ask the keeper' is no allowed value" in m for m in self.fails()))
+
     def test_member_names_another_system(self):
         (self.base / "registry" / "members" / "down.md").write_text(MEMBER.format(s="up"))
         self.assertTrue(any("is not the file's name" in m for m in self.fails()))

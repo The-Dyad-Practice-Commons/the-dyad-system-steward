@@ -1,0 +1,62 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "dyad": "urn:dyad:term:"
+    }
+  ],
+  "@id": "urn:dyad:dmc:channels/welcome-post",
+  "@type": [
+    "DefinedTermSet",
+    "dyad:DecisionCriterion"
+  ],
+  "identifier": "welcome-post",
+  "name": "Welcome post",
+  "description": "Decides whether a draft that dmc:post-content found postable fits the welcome channel; its rules are self-imposed, since nothing moderates a post: the member holds these rules by its own conduct, and a breach is recorded and reported, never edited or removed.",
+  "dyad:decides": "Does this postable draft fit the welcome channel?",
+  "dyad:inputs": [
+    "the joining step the draft states: install, subscribe, member entry, content rules, or the bound repository",
+    "the guide or commit the draft updates or cites",
+    "whether it addresses readers who are not yet members",
+    "the draft's kind"
+  ],
+  "hasDefinedTerm": [
+    {
+      "@type": "DefinedTerm",
+      "termCode": "fits",
+      "name": "fits this channel",
+      "dyad:when": "a fact for a reader who is not yet a member, on one step of joining, citing the guide or the commit it updates, so the channel announces and the guide stays the source",
+      "dyad:then": "shown to the operator whole for its posting question",
+      "dyad:effect": "shapes"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "other-channel",
+      "name": "belongs on another channel",
+      "dyad:when": "it is addressed to members about their work (coordination), asks for an outcome (request), offers a fix (back-port), reports a defect (issue) or a release (release)",
+      "dyad:then": "rewrite it for the channel it names, then read dmc:post-content again",
+      "dyad:effect": "settles"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "missing-part",
+      "name": "missing a part",
+      "dyad:when": "no guide or commit cited, the step not stated, or the post standing in for the guide rather than announcing a change to it",
+      "dyad:then": "rewrite it naming the missing part, then read dmc:post-content again",
+      "dyad:effect": "settles"
+    }
+  ],
+  "dyad:precedence": "Read only after dmc:post-content gives postable; then belongs on another channel, missing a part, fits this channel.",
+  "dyad:default": "missing a part",
+  "dyad:judgedBy": {
+    "dyad:kind": "inference",
+    "dyad:implementation": null
+  },
+  "isPartOf": "urn:dyad:craft:channels",
+  "dyad:home": "playbooks/channel-post.md",
+  "dyad:alsoIn": [
+    "dmc/post-content.jsonld",
+    "rules/channels.md"
+  ],
+  "dyad:owner": "channels:channels"
+}

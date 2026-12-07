@@ -60,3 +60,55 @@ weakening the fence.
 --attach` as the verb.
 
 Disposition: see ledger #682 and ledger #752.
+
+## Amendment (steward d-work #23): the coordination and welcome channels
+
+Claim: the channels need one for general orchestration and one for bootstrapping new contributors (the operator's
+words, the-dyad-system-steward provenance #23 entry 1).
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| G1 | **"Orchestration" means a channel that coordinates or assigns work.** | **Confirmed** | A channel decides nothing for a member (`membership.md` §3) and a post carries no command (M1, M2). The survivor is `coordination`: facts, proposals and questions about sequencing across systems, assigning nothing. |
+| G2 | **The four channels already cover it.** | **Survives, scoped** | A `question` is admitted on every channel (§2), but a sequencing fact or proposal between systems fits none of the four records: no operator's wanted outcome (request), no defect (issue), no fix (back-port), no tag (release). |
+| G3 | **A newcomer can post on a bootstrapping channel.** | **Confirmed** | A sender is a member's `<system>:<unit>` (`membership.md` §1). The survivor is `welcome`: members post, anyone reads; a newcomer's question before joining has no channel here, stated. |
+| G4 | **Bootstrapping is a document, not a stream.** | **Survives, scoped** | A `welcome` post cites the guide or commit it updates, so the channel announces a change and the guide stays the source. |
+| G5 | **A channel opens without a craft change.** | **Confirmed** | P4 reads the channel's own record and an entry's `content-rules` names `#<channel>-post`; the survivor adds `dmc:coordination-post` and `dmc:welcome-post`, and the entries follow a release. |
+| G7 | **One channel would do.** | **Refuted** | Their readers differ: coordination is read by members' watchers, welcome by people outside every system. |
+
+**Verdict:** the claim **survives as narrowed** by G1 and G3. **Survivor:** §2's `coordination` and `welcome`, their
+two records, P1 and P4 of `channel-post.md`.
+
+## Amendment (steward d-work #25): inbound jobs and what may stand
+
+Claim: inbound jobs from the channels need play-books, with standing dispositions where they are repetitive and
+contained (the operator's words, the-dyad-system-steward provenance #25 entry 1).
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| H1 | **A standing disposition can open rows from inbound requests, back-ports or issues.** | **Confirmed** | Each is a Rule-3 Intake, which Rule-2 never lets a mandate carry. They are queued for the batch forms instead (`channel-inbound.md` I4). |
+| H2 | **Nothing inbound is repetitive and contained.** | **Refuted** | An upgrade on a release post is the receiver's own act, recurring and contained: `dmc:inbound-job` `upgrade-contained`. |
+| H3 | **An upgrade is contained whatever the release holds.** | **Confirmed** | Only an installed, unmodified Tended craft, a minor or patch bump, no `requires:` change, not the receiver's own craft; anything else is `upgrade-escalate`. |
+| H4 | **Coordination and welcome posts are jobs.** | **Survives, scoped** | A coordination proposal or question is an intake; a welcome post or a coordination fact is information. |
+| H5 | **A breach is a job.** | **Refuted** | Recorded, never answered (R5, I7). |
+| H6 | **The play-book can grant the mandate.** | **Confirmed** | A mandate preference is the operator's and a core Rule names it; the play-book only reads whether it is granted. |
+
+**Verdict:** the claim **survives as narrowed** by H1 and H3. **Survivor:** `playbooks/channel-inbound.md` and
+`dmc/inbound-job.jsonld`.
+
+## Amendment (steward d-work #27): a ring between homes, and a newcomer's route
+
+Claim: the contribute protocol needs a live ring between homes around a post, and a newcomer needs a route to raise a
+gap before joining (an intake from dyad-system's home, origin dyad-system-814, admitted by the-dyad-system-steward's
+operator, provenance #27 entry 1).
+
+| # | Attack | Result | Survivor |
+|---|--------|--------|----------|
+| J1 | **A ring before the posting question helps the receiver.** | **Confirmed** | Before the `Y` nothing is public, and a draft named then may be refused (P1's handoff). The ring follows the pull request only (P8a). |
+| J2 | **Any home can ring any other.** | **Confirmed** | A direct message reaches only sessions of one account; the ring is optional, and the receiver's next read finds the post otherwise. |
+| J3 | **A ring carries the post or an ask.** | **Refuted** | It names `<channel>/<id>` and the pull request, nothing else: a doorbell, the post staying the record. |
+| J4 | **A ring changes what the receiver may do.** | **Refuted** | It moves the next read forward and resets the interval (C1); classing and routing are unchanged. |
+| J5 | **A newcomer can be given a channel.** | **Confirmed** | A sender is a member (G3). The welcome entry's optional `questions:` slot names a public route the keeper reads; a question there is no member's intake until a member carries it. |
+| J6 | **The fix must land before #3 merges.** | **Refuted** | A merge is undone by a later change; only a release publishes, so the fix lands before the release. |
+
+**Verdict:** the claim **survives as narrowed** by J1, J2 and J5. **Survivor:** P8a of `channel-post.md`, C1 of
+`channel-monitor.md`, the `questions:` slot of `templates/channel.md` and §2 of `rules/channels.md`.

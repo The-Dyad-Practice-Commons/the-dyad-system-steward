@@ -1,0 +1,62 @@
+{
+  "@context": [
+    "https://schema.org",
+    {
+      "dyad": "urn:dyad:term:"
+    }
+  ],
+  "@id": "urn:dyad:dmc:channels/coordination-post",
+  "@type": [
+    "DefinedTermSet",
+    "dyad:DecisionCriterion"
+  ],
+  "identifier": "coordination-post",
+  "name": "Coordination post",
+  "description": "Decides whether a draft that dmc:post-content found postable fits the coordination channel; its rules are self-imposed, since nothing moderates a post: the member holds these rules by its own conduct, and a breach is recorded and reported, never edited or removed.",
+  "dyad:decides": "Does this postable draft fit the coordination channel?",
+  "dyad:inputs": [
+    "the cross-system work the draft is about: rows, pull requests or releases, each by reference",
+    "what the draft states, proposes or asks about its sequencing",
+    "whether it assigns work or decides for another system",
+    "the draft's kind"
+  ],
+  "hasDefinedTerm": [
+    {
+      "@type": "DefinedTerm",
+      "termCode": "fits",
+      "name": "fits this channel",
+      "dyad:when": "a fact (who is working what, what waits on what), a proposal of a sequence, or a question about one, across two or more member systems, each piece of work cited by reference, assigning nothing and deciding nothing for any receiver",
+      "dyad:then": "shown to the operator whole for its posting question",
+      "dyad:effect": "shapes"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "other-channel",
+      "name": "belongs on another channel",
+      "dyad:when": "it asks for an outcome its operator wants (request), offers a fix (back-port), reports a defect (issue) or a published release (release), or tells newcomers how to join (welcome)",
+      "dyad:then": "rewrite it for the channel it names, then read dmc:post-content again",
+      "dyad:effect": "settles"
+    },
+    {
+      "@type": "DefinedTerm",
+      "termCode": "missing-part",
+      "name": "missing a part",
+      "dyad:when": "the work it speaks of not cited by reference, no second system concerned, or an assignment, a deadline set for another system or a decision in place of a proposal",
+      "dyad:then": "rewrite it naming the missing part, then read dmc:post-content again",
+      "dyad:effect": "settles"
+    }
+  ],
+  "dyad:precedence": "Read only after dmc:post-content gives postable; then belongs on another channel, missing a part, fits this channel.",
+  "dyad:default": "missing a part",
+  "dyad:judgedBy": {
+    "dyad:kind": "inference",
+    "dyad:implementation": null
+  },
+  "isPartOf": "urn:dyad:craft:channels",
+  "dyad:home": "playbooks/channel-post.md",
+  "dyad:alsoIn": [
+    "dmc/post-content.jsonld",
+    "rules/channels.md"
+  ],
+  "dyad:owner": "channels:channels"
+}
