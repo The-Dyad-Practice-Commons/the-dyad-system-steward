@@ -10,6 +10,7 @@ decision-rights: none
 content-rules: CONTENT-RULES.md#post-content #<channel>-post, channels <version>
 visibility: <optional: public | private; absent, public: what the repository's hosting shows>
 attachment-limit: <optional: bytes of attachments per message; absent, 65536 on a public channel, 1048576 on a private one>
+questions: <optional, the welcome channel's: `none` or a public https URL where someone who is not yet a member may ask, chosen by the keeper; absent, none>
 
 <what the channel is for, in a sentence. Each policy slot holds one allowed value; the guard (`guards/posts.py`)
 fails a missing slot or a value of no allowed form. A message on a channel carries no authority whatever this entry

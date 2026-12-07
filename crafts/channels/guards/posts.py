@@ -52,7 +52,7 @@ OPTIONAL = ("holder", "in-reply-to", "refs", "attachments")                # nam
 KINDS = ("fact", "proposal", "reported-disposition", "question", "reply")  # every class of the member play-book's S1
 CHANNEL_FIELDS = ("id", "creator", "owner", "sources", "admission", "posting", "monitor", "limits", "decision-rights",
                   "content-rules")
-CHANNEL_OPTIONAL = ("visibility", "attachment-limit")                   # absent: `public`, DEFAULT_LIMIT (#752)
+CHANNEL_OPTIONAL = ("visibility", "attachment-limit", "questions")      # absent: `public`, DEFAULT_LIMIT (#752); none (steward #27)
 VISIBILITY = ("public", "private")
 DEFAULT_LIMIT = {"public": 64 * 1024, "private": 1024 * 1024}              # bytes of attachments per message (J3)
 PERSONAL_SHAPES = (                                                       # personal data a public channel refuses (#752)
@@ -66,7 +66,8 @@ LAYER1 = "post-content"                                                    # eve
 POLICY = {"admission": re.compile(r"open"), "posting": re.compile(r"members|named( [\w.-]+:[\w.-]+)+"),
           "monitor": re.compile(r"session-start|interval \d+-\d+"), "limits": re.compile(r"\d+ KiB, \d+ per hour"),
           "decision-rights": re.compile(r"none"),
-          "visibility": re.compile("|".join(VISIBILITY)), "attachment-limit": re.compile(r"\d+")}
+          "visibility": re.compile("|".join(VISIBILITY)), "attachment-limit": re.compile(r"\d+"),
+          "questions": re.compile(r"none|https://[^\s<>]+")}   # a newcomer's route before joining (steward #27, J5)
 LOCAL, REGISTRY, STORE = "channels.local.txt", "registry", "channels"   # the instance file (Rule-11 p1: instance data)
 _ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]{0,79}")
 _SENDER = re.compile(r"([A-Za-z0-9][\w.-]*):([A-Za-z0-9][\w.-]*)")      # `<system>:<unit>`, never a session

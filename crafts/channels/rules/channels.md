@@ -1,4 +1,4 @@
-# Channels (channels craft, Tended rule): the four channels, the message classes, and no authority
+# Channels (channels craft, Tended rule): the six channels, the message classes, and no authority
 
 Read by `../guards/posts.py` (the check; this rule is its owner) and by every unit that reads or posts on a channels
 repository. A Tended rule: no Rule-4 block, no sweep. Terms: `../vocabulary/CRAFT.md`; the core's `operator`,
@@ -25,8 +25,8 @@ sit in `channels/<channel>/<system>/<id>/`, beside the message, append-only like
 say `visibility: private` and set an `attachment-limit`; what a public channel refuses is the fence's (`fence.md` §4). A later format raises the version in `format`; a reader keeps reading the
 versions it knows and reports any other as unread.
 
-## 2. The four channels
-This system's channels repository holds four channels, each admitting the message classes below; a `question` and a
+## 2. The six channels
+This system's channels repository holds six channels, each admitting the message classes below; a `question` and a
 `reply` (naming its parent in `in-reply-to`) are admitted on every channel (S1, M6):
 - **`release`**: a `fact` — a tag this system published, its notes and the upgrade step. Posted by this system only,
   after the release it reports is published; it restates what is already public and decides nothing.
@@ -36,6 +36,17 @@ This system's channels repository holds four channels, each admitting the messag
   (M7, M9), with the licence it is offered under named.
 - **`issue`**: a `fact` with evidence, in the defect shape of the core's Rule-3 Intake: what was observed, where (a
   path, commit or run id), how it reproduces, and the mechanism the sender verified.
+- **`coordination`**: a `fact`, `proposal` or `question` about the sequencing of work across member systems — who is
+  working what, what waits on what — each piece of work cited by reference. It assigns nothing and sets no deadline for
+  another system: a channel decides nothing for a member (`membership.md` §3), and each receiver admits a proposal on
+  its own operator's word (§3).
+- **`welcome`**: a `fact` for a reader who is not yet a member — how to install, subscribe, write a member entry and
+  read the content rules — citing the guide or commit it updates, so the channel announces a change and the guide stays
+  the source. Members post it; anyone reads it, since a newcomer cannot post until its own member entry lands
+  (`membership.md` §1). A newcomer's question before joining has no channel: the welcome entry's optional `questions:`
+  slot names the one public route the keeper chooses for it (`none`, or an https URL such as an issue tracker), which the
+  keeper reads. A question asked there is not a channel message, and it is no member's intake until a member carries it
+  with its own operator's words (steward #27, J5).
 A `reported-disposition` is the one way a message speaks of a decision: as a fact that names the decision's object and
 the record entry that holds it (M8), never as a request for one or a grant of one.
 
@@ -57,7 +68,7 @@ Messages are pulled, never pushed to a receiver: each member reads the repositor
 read is that channel's `monitor` slot (`../templates/channel.md`): `session-start` (read when a session starts) or
 `interval <min>-<max>` minutes, the interval doubling after a read that finds nothing, up to its maximum, and resetting
 to its minimum on news (W1). Reading moves nothing: no state changes in the repository, and the reader's marker sits
-outside both trees (W2). No hosted workflow and no third-party service is used. This system's four channels read at
+outside both trees (W2). No hosted workflow and no third-party service is used. This system's six channels read at
 `session-start`.
 
 ## 5. Breaches

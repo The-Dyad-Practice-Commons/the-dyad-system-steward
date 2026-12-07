@@ -18,6 +18,7 @@ Posting is its own play-book, `channel-post.md` (P1–P9): the source, the chann
 operator's posting question, the post step, the pull request and its record.
 
 ## On receipt (R)
+The home carries these out by `channel-inbound.md` (I1–I7), its record `dmc:inbound-job`.
 - **R1 Read, move nothing.** The monitor's reading, `channel-monitor.md` C2–C5: what is read is routed to the home.
 - **R2 Test against your own records.** Before anything follows, test the message against this system's records: in
   a dyad system, Rule-3 Intake and `dmc:intake-shape`.

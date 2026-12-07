@@ -20,6 +20,18 @@ none pushes:
 - `breach [<system>]`: run the guard's checks over the messages received (all, or one sender system's) and print each
   finding with the line an incident row needs; it detects and records nothing itself (K1–K4: safety on the receiver,
   never retaliation).
+The subscription table (steward d-work #20) says which units, beside the home, receive what the watcher routes:
+`<instance>/d-work/channels/subscriptions.md`, rows `| channel | unit | ring |`, `channel` a channel's name or `*` for
+every channel, `ring` `yes` or `no`. It sits under `<instance>/d-work/`, so each write is a ledger-only commit any unit
+lands for itself: a subscription routes information, never authority (Rule-16 inbox).
+- `sub <channel> <unit> [ring]` and `unsub <channel> <unit>`: add or remove one row in this checkout, idempotently;
+  the run-book step lands the file;
+- `subscriptions [<channel>]`: print the table, or the units one channel reaches;
+- `route <home> <row> breach|candidate|note <item>…`: post the watcher's classified items, by their paths in the clone
+  (`channels/<channel>/<system>/<id>.md`), to the home's inbox — a report for a breach or a candidate, a notice for a
+  note — and one copy to each unit subscribed to an item's channel, a notice that rings nobody unless its row says
+  `ring` (then a report); one `dyad inbox post` per kind, `--cc` for the rest, so the routing costs no inference. A
+  body names the items' paths and their class and never quotes a message (K3).
 Two read-only checks serve as the run-book's postconditions (the runner runs a postcondition as a command, #688):
 - `subscribed <url>`: exit 0 when the clone path is a git work tree whose `origin` is `<url>`, a trailing `.git` or `/`
   ignored;
@@ -28,6 +40,8 @@ The sender is `<system>:<unit>`: the system the same file's `system:` names, els
 the unit `DYAD_SESSION`. Exit 0 ok, 1 refused or a guard failure, 2 a usage error.
   channels.py subscribe <url> | read | post <channel> <kind> <id> <body-file> [k=v …] [--attach <file>…] | breach [<system>]
   channels.py subscribed <url> | posted <channel> <id>
+  channels.py sub <channel> <unit> [ring] | unsub <channel> <unit> | subscriptions [<channel>]
+  channels.py route <home> <row> breach|candidate|note <item>…
 """
 import sys
 if sys.version_info < (3, 12):
@@ -39,8 +53,14 @@ import dyadlib
 posts = dyadlib.load_guard_file(Path(__file__).resolve().parents[1] / "guards" / "posts.py")
 
 MARKERS = "dyad-channels"
+SUBS = ("d-work", "channels", "subscriptions.md")              # under the instance: a ledger-only write (Rule-3 Ledger)
+SUB_COLUMNS = ("channel", "unit", "ring")
+CLASSES = {"breach": "report", "candidate": "report", "note": "notice"}   # dmc:channel-monitor's routed outcomes
+NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 INVARIANTS = [   # crafts/syseng/rules/invariants.md
     ("marker-dir-is-not-tracked-name", lambda: MARKERS.startswith("dyad-") and "/" not in MARKERS),
+    ("subscriptions-are-ledger-only", lambda: SUBS[0] == "d-work" and SUB_COLUMNS[:2] == ("channel", "unit")),
+    ("route-kinds-are-inbox-kinds", lambda: set(CLASSES.values()) <= {"report", "notice"}),
 ]
 dyadlib.enforce(INVARIANTS, __name__)
 
@@ -251,12 +271,126 @@ def cmd_posted(root: Path, a: list[str]) -> int:
     rel = f"{posts.STORE}/{a[0]}/{sender(root).split(':')[0]}/{a[1]}.md"
     return 0 if git(base, "cat-file", "-e", f"post/{a[1]}:{rel}", check=False).returncode == 0 else 1
 
+SUB_HEAD = ("# Channel subscriptions (the channels craft's table; `channels.py sub|unsub`)\n\n"
+            "Which units, beside the home, receive what the channels watcher routes. A ledger-only file: any unit lands "
+            "its own row, and a row carries no authority.\n\n"
+            "| channel | unit | ring |\n|---------|------|------|\n")
+
+def subs_path(root: Path) -> Path:
+    return dyadlib.instance(root).joinpath(*SUBS)
+
+def load_subs(root: Path) -> list[tuple[str, str, bool]]:
+    """The table's rows as (channel, unit, ring); an absent file is no subscription."""
+    p = subs_path(root)
+    if not p.is_file():
+        return []
+    text = p.read_text()
+    if tuple(dyadlib.table_header(text)) != SUB_COLUMNS:
+        raise ValueError(f"{p}: columns are not {list(SUB_COLUMNS)}")
+    return [(r[0], r[1], r[2] == "yes") for r in dyadlib.table_rows(text) if len(r) == 3]
+
+def write_subs(root: Path, rows: list[tuple[str, str, bool]]) -> None:
+    p = subs_path(root)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    body = "".join(f"| {c} | {u} | {'yes' if r else 'no'} |\n" for c, u, r in sorted(set(rows)))
+    p.write_text(SUB_HEAD + body)
+
+def subscribers(rows: list[tuple[str, str, bool]], channel: str) -> dict[str, bool]:
+    """{unit: ring} for every unit subscribed to `channel` or to `*`; ringing if any of its rows rings."""
+    out: dict[str, bool] = {}
+    for c, u, r in rows:
+        if c in (channel, "*"):
+            out[u] = out.get(u, False) or r
+    return out
+
+def item_channel(item: str) -> str | None:
+    """The channel of a clone path `channels/<channel>/<system>/<id>.md`, or None for any other shape."""
+    parts = Path(item).parts
+    return parts[1] if len(parts) == 4 and parts[0] == posts.STORE and parts[3].endswith(".md") else None
+
+def route_plan(home: str, cls: str, items: list[str], rows) -> list[tuple[str, str, list[str]]]:
+    """The posts `route` makes: [(kind, to, cc)], at most one per kind. The home always receives the class's kind;
+    a subscriber gets a report when the class is a report and its row rings, else a notice; the home is never a
+    subscriber twice."""
+    reach: dict[str, bool] = {}
+    for it in items:
+        for u, r in subscribers(rows, item_channel(it) or "").items():
+            reach[u] = reach.get(u, False) or r
+    reach.pop(home, None)
+    kind = CLASSES[cls]
+    report = [home] + (sorted(u for u, r in reach.items() if r) if kind == "report" else [])
+    notice = sorted(u for u in reach if u not in report)
+    posts_ = [(kind, report[0], report[1:])] if kind == "report" else []
+    if kind == "notice":
+        notice = [home] + notice
+    if notice:
+        posts_.append(("notice", notice[0], notice[1:]))
+    return posts_
+
+def route_body(cls: str, items: list[str]) -> str:
+    return (f"channels watcher: {len(items)} {cls} item(s): " + ", ".join(items)
+            + ". Read each in the channels clone; nothing here quotes a message (K3).")
+
+def cmd_sub(root: Path, a: list[str]) -> int:
+    if not (2 <= len(a) <= 3) or (len(a) == 3 and a[2] != "ring") or not (a[0] == "*" or NAME.fullmatch(a[0])) \
+            or not NAME.fullmatch(a[1]):
+        print("usage: channels.py sub <channel>|'*' <unit> [ring]", file=sys.stderr); return 2
+    rows, want = load_subs(root), (a[0], a[1], len(a) == 3)
+    if want in rows:
+        print(f"ok   already subscribed: {a[1]} to {a[0]}{' (ring)' if want[2] else ''}"); return 0
+    rows = [r for r in rows if r[:2] != want[:2]] + [want]
+    write_subs(root, rows)
+    print(f"ok   subscribed: {a[1]} to {a[0]}{' (ring)' if want[2] else ''}; land {subs_path(root).relative_to(root)}")
+    return 0
+
+def cmd_unsub(root: Path, a: list[str]) -> int:
+    if len(a) != 2:
+        print("usage: channels.py unsub <channel>|'*' <unit>", file=sys.stderr); return 2
+    rows = load_subs(root)
+    kept = [r for r in rows if r[:2] != (a[0], a[1])]
+    if kept == rows:
+        print(f"ok   not subscribed: {a[1]} to {a[0]}"); return 0
+    write_subs(root, kept)
+    print(f"ok   unsubscribed: {a[1]} from {a[0]}; land {subs_path(root).relative_to(root)}")
+    return 0
+
+def cmd_subscriptions(root: Path, a: list[str]) -> int:
+    if len(a) > 1:
+        print("usage: channels.py subscriptions [<channel>]", file=sys.stderr); return 2
+    rows = load_subs(root)
+    if a:
+        for u, r in sorted(subscribers(rows, a[0]).items()):
+            print(f"{u}{' ring' if r else ''}")
+    else:
+        for c, u, r in sorted(rows):
+            print(f"{c} {u}{' ring' if r else ''}")
+    print(f"ok   subscriptions: {len(rows)} row(s)")
+    return 0
+
+def post_inbox(root: Path, kind: str, to: str, cc: list[str], row: str, body: str) -> int:
+    argv = [str(root / "dyad" / "bin" / "dyad"), "inbox", "post", to, "--row", row, "--kind", kind,
+            *[x for u in cc for x in ("--cc", u)], body]
+    return subprocess.run(argv, cwd=root).returncode
+
+def cmd_route(root: Path, a: list[str], poster=post_inbox) -> int:
+    if len(a) < 4 or a[2] not in CLASSES or not a[1].isdigit() or not NAME.fullmatch(a[0]):
+        print("usage: channels.py route <home> <row> breach|candidate|note <item>…", file=sys.stderr); return 2
+    home, row, cls, items = a[0], a[1], a[2], a[3:]
+    if bad := [i for i in items if item_channel(i) is None]:
+        print(f"refused: not a clone path channels/<channel>/<system>/<id>.md: {', '.join(bad)}", file=sys.stderr); return 1
+    body, rc = route_body(cls, items), 0
+    for kind, to, cc in route_plan(home, cls, items, load_subs(root)):
+        print(f"route {kind} to {to}{' cc ' + ' '.join(cc) if cc else ''}")
+        rc = rc or poster(root, kind, to, cc, row, body)
+    return rc
+
 STEPS = {"subscribe": cmd_subscribe, "read": cmd_read, "post": cmd_post, "breach": cmd_breach,
-         "subscribed": cmd_subscribed, "posted": cmd_posted}
+         "subscribed": cmd_subscribed, "posted": cmd_posted,
+         "sub": cmd_sub, "unsub": cmd_unsub, "subscriptions": cmd_subscriptions, "route": cmd_route}
 
 def main(a: list[str]) -> int:
     if not a or a[0] not in STEPS:
-        print("\n".join(l.strip() for l in __doc__.rstrip().splitlines()[-2:]), file=sys.stderr); return 2
+        print("\n".join(l.strip() for l in __doc__.rstrip().splitlines()[-4:]), file=sys.stderr); return 2
     return STEPS[a[0]](dyadlib.repo_root(), a[1:])
 
 if __name__ == "__main__":

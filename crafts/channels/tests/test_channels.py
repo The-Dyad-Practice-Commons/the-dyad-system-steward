@@ -224,3 +224,54 @@ class Usage(Fixture):
 
 if __name__ == "__main__":
     unittest.main()
+
+class Subscriptions(Fixture):
+    """The subscription table and `route` (steward d-work #20): any unit subscribes itself by one verb, idempotently,
+    in a ledger-only file; `route` posts the home its class's kind and each subscriber a notice (a report only when it
+    rings), one post per kind, and never quotes a message."""
+    def test_sub_writes_under_the_ledger_store_and_is_idempotent(self):
+        rc, out = run(ch.cmd_sub, self.root, ["release", "engineer-1"])
+        self.assertEqual(rc, 0, out)
+        p = self.root / "agent-corpus" / "d-work" / "channels" / "subscriptions.md"
+        self.assertTrue(p.is_file())
+        self.assertEqual(ch.load_subs(self.root), [("release", "engineer-1", False)])
+        rc, out = run(ch.cmd_sub, self.root, ["release", "engineer-1"])
+        self.assertIn("already subscribed", out)
+        run(ch.cmd_sub, self.root, ["release", "engineer-1", "ring"])        # changing ring replaces the row
+        self.assertEqual(ch.load_subs(self.root), [("release", "engineer-1", True)])
+
+    def test_unsub_removes_and_is_idempotent(self):
+        run(ch.cmd_sub, self.root, ["*", "audit-1"])
+        rc, out = run(ch.cmd_unsub, self.root, ["*", "audit-1"])
+        self.assertEqual((rc, ch.load_subs(self.root)), (0, []), out)
+        self.assertIn("not subscribed", run(ch.cmd_unsub, self.root, ["*", "audit-1"])[1])
+
+    def test_usage_errors(self):
+        for a in ([], ["release"], ["release", "u", "loud"], ["../x", "u"], ["release", "a/b"]):
+            self.assertEqual(run(ch.cmd_sub, self.root, a)[0], 2, a)
+        self.assertEqual(run(ch.cmd_route, self.root, ["home", "x", "note", "channels/release/up/m1.md"])[0], 2)
+        self.assertEqual(run(ch.cmd_route, self.root, ["home", "20", "shout", "channels/release/up/m1.md"])[0], 2)
+        self.assertEqual(run(ch.cmd_route, self.root, ["home", "20", "note", "README.md"])[0], 1)
+
+    def test_star_and_channel_rows_reach_their_units(self):
+        rows = [("*", "a", False), ("release", "b", True), ("issue", "c", False)]
+        self.assertEqual(ch.subscribers(rows, "release"), {"a": False, "b": True})
+        self.assertEqual(ch.subscribers(rows, "issue"), {"a": False, "c": False})
+
+    def test_route_plan_by_class(self):
+        rows = [("*", "a", False), ("release", "b", True), ("release", "home", True)]
+        item = ["channels/release/down/m1.md"]
+        self.assertEqual(ch.route_plan("home", "candidate", item, rows),
+                         [("report", "home", ["b"]), ("notice", "a", [])])
+        self.assertEqual(ch.route_plan("home", "note", item, rows), [("notice", "home", ["a", "b"])])
+        self.assertEqual(ch.route_plan("home", "breach", item, []), [("report", "home", [])])
+
+    def test_route_posts_without_quoting(self):
+        run(ch.cmd_sub, self.root, ["release", "b"])
+        sent = []
+        rc, out = run(ch.cmd_route, self.root, ["home", "20", "note", "channels/release/down/m1.md"],
+                      poster=lambda root, kind, to, cc, row, body: sent.append((kind, to, cc, row, body)) or 0)
+        self.assertEqual(rc, 0, out)
+        self.assertEqual([s[:4] for s in sent], [("notice", "home", ["b"], "20")])
+        self.assertIn("channels/release/down/m1.md", sent[0][4])
+        self.assertIn("nothing here quotes a message", sent[0][4])

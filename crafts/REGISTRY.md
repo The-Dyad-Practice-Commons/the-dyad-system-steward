@@ -9,8 +9,8 @@ of the same version changes nothing.
 
 | craft | version | source | sha256 | d-work |
 |-------|---------|--------|--------|--------|
-| cabinet | 0.9.0 | dyad-1.6.0.tar.gz | 060426ccc21f6bd3372c91806c3a4c1c0ddba41c6737f3a83dbfff462783888a |  |
-| channels | 0.2.0 | dyad-1.6.0.tar.gz | ef49726b1fe037c8042ae7e229a0aa33240f41cff9ee34cd8c25b0125a824069 |  |
+| cabinet | 0.9.1 | the-dyad-system@ff3c0c79 export (cabinet-0.9.1, to be tagged cabinet-v0.9.1) | 61170386740fe7cff8c76a72ed54c15382ad3a660417105a969da43e6848e109 | #21 |
+| channels | 0.6.0 | the-dyad-system@ff3c0c79 export (channels-0.6.0, to be tagged channels-v0.6.0) | 67868d2104f61acfe3d1bdafbb2d82fe340f76ccd032144d29613bf5c5902a93 | #21 |
 | dyad-operator | 1.6.0 | dyad-1.6.0.tar.gz | e711ade9866fb3567cbccaff58e4bed8bef12752df41d9e88931eb58db5bd417 |  |
 | sysadmin | 0.3.3 | dyad-1.6.0.tar.gz | 6ce4b36891b31fb6b6fba93c896989edff37176517e531422a566318d0044200 |  |
 | sysarch | 0.4.2 | dyad-1.6.0.tar.gz | 4aa632be524829d2486d80719e8d9b7574238da231b45b014e9020f69e0d5e5c |  |

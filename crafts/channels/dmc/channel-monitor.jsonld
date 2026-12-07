@@ -19,7 +19,8 @@
     "the back-off of W1: the interval doubles after a read that finds nothing, up to max, and returns to min on news; its state is the read marker under the clone's git common dir, outside both trees",
     "each item the read verb prints as new",
     "each finding the breach verb prints",
-    "whether an item is addressed to this system: a proposal or question naming it, or a reply to its own post"
+    "whether an item is addressed to this system: a proposal or question naming it, or a reply to its own post",
+    "the subscription table, `<instance>/d-work/channels/subscriptions.md`"
   ],
   "hasDefinedTerm": [
     {
@@ -27,7 +28,7 @@
       "termCode": "breach",
       "name": "breach report",
       "dyad:when": "the breach verb prints a finding on the item",
-      "dyad:then": "an inbox report to the home naming the item and the check, never quoting the content, and a doorbell; the home records the incident (K3), and nothing answers the sender (K4)",
+      "dyad:then": "an inbox report to the home naming the item and the check, never quoting the content, and a doorbell; the home records the incident (K3), and nothing answers the sender (K4); and, by the route verb, a copy to each unit the subscription table subscribes to the item's channel — a notice, a report only where its row rings — routing information, never authority",
       "dyad:effect": "asks"
     },
     {
@@ -35,7 +36,7 @@
       "termCode": "candidate",
       "name": "candidate",
       "dyad:when": "the item is a proposal or an issue, a question addressed to this system, or a reply to one of its own posts",
-      "dyad:then": "an inbox report to the home carrying the item's path and its shape as dmc:intake-shape reads it, and a doorbell; the home surfaces it as an intake, and it opens nothing until the operator's Y",
+      "dyad:then": "an inbox report to the home carrying the item's path and its shape as dmc:intake-shape reads it, and a doorbell; the home surfaces it as an intake, and it opens nothing until the operator's Y; and, by the route verb, a copy to each unit the subscription table subscribes to the item's channel — a notice, a report only where its row rings — routing information, never authority",
       "dyad:effect": "asks"
     },
     {
@@ -43,7 +44,7 @@
       "termCode": "note",
       "name": "note",
       "dyad:when": "a fact or a reported disposition not addressed to this system: another system's release, another pair's exchange",
-      "dyad:then": "one notice to the home's inbox listing the items, which rings nobody (dmc:message-route); the home reads it at its next turn",
+      "dyad:then": "one notice to the home's inbox listing the items, which rings nobody (dmc:message-route); the home reads it at its next turn; and, by the route verb, a copy to each unit the subscription table subscribes to the item's channel — a notice, a report only where its row rings — routing information, never authority",
       "dyad:effect": "skips"
     },
     {
