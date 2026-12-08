@@ -1,5 +1,5 @@
 session: program-93412f97
-seen: 2026-12-08T23:24:49+00:00
+seen: 2026-12-08T23:35:25+00:00
 root: /tmp/claude-0/s/335120657725/scratchpad/wt-board
 rows: 17 19 31
 files: 0.1.0 0.3.3 0.3.4 0.4.2 0.4.3 0.7.0 0.8.1 0.8.2 0.9.3 1.6.1 dyad/LICENSE dyad/falsification/rules/rule-11-distribution-structure.md dyad/guards/craft/crafts.py dyad/rules/RULE-11-distribution-structure.md dyad/scripts/craft.py
